@@ -7,6 +7,7 @@ package gocui
 import (
 	"errors"
 
+	"github.com/mattn/go-runewidth"
 	"github.com/nsf/termbox-go"
 )
 
@@ -535,16 +536,21 @@ func (g *Gui) drawTitle(v *View, fgColor, bgColor Attribute) error {
 		return nil
 	}
 
-	for i, ch := range v.Title {
-		x := v.x0 + i + 2
-		if x < 0 {
+	x := v.x0 + 2
+	for _, ch := range v.Title {
+		width := runewidth.RuneWidth(ch)
+		if width == 0 {
 			continue
-		} else if x > v.x1-2 || x >= g.maxX {
+		}
+		if x+width > v.x1-1 || x+width > g.maxX {
 			break
 		}
-		if err := g.SetRune(x, v.y0, ch, fgColor, bgColor); err != nil {
-			return err
+		if x >= 0 {
+			if err := g.SetRune(x, v.y0, ch, fgColor, bgColor); err != nil {
+				return err
+			}
 		}
+		x += width
 	}
 	return nil
 }
